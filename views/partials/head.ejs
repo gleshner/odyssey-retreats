@@ -6,6 +6,22 @@
   <meta name="description" content="<%= meta?.description || 'Odyssey Retreats — Couples workshops and retreats in Maryland and Baltimore. Four retreats a year to help you build a stronger, more connected relationship.' %>">
   <title><%= meta?.title ? `${meta.title} | ${site.name}` : `${site.name} — ${site.tagline}` %></title>
 
+  <!-- Open Graph / link-preview tags: these control the title, description,
+       and image shown when this page's URL is shared via text message,
+       iMessage, Slack, Facebook, etc. -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="<%= site.name %>">
+  <meta property="og:title" content="<%= meta?.title ? `${meta.title} | ${site.name}` : `${site.name} — ${site.tagline}` %>">
+  <meta property="og:description" content="<%= meta?.description || 'Odyssey Retreats — Couples workshops and retreats in Maryland and Baltimore. Four retreats a year to help you build a stronger, more connected relationship.' %>">
+  <meta property="og:image" content="<%= meta?.image || `${site.baseUrl}/images/hero-couple.jpg` %>">
+
+  <!-- Twitter Card tags: same idea as Open Graph above, for X/Twitter's
+       own link-preview crawler. -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="<%= meta?.title ? `${meta.title} | ${site.name}` : `${site.name} — ${site.tagline}` %>">
+  <meta name="twitter:description" content="<%= meta?.description || 'Odyssey Retreats — Couples workshops and retreats in Maryland and Baltimore. Four retreats a year to help you build a stronger, more connected relationship.' %>">
+  <meta name="twitter:image" content="<%= meta?.image || `${site.baseUrl}/images/hero-couple.jpg` %>">
+
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">

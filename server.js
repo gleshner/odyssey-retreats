@@ -120,16 +120,42 @@ const retreats = [
     price: 'Full weekend + day passes',
     inclusive: false,
     // Registration opened now (ahead of the standard 60-day-prior rule) with
-    // a live third-party link. Update currentRateTier as the rate advances.
+    // a live third-party link. rateSchedule below advances the rate tier
+    // automatically on each cutoff date — no manual updates needed.
     regOpensOverride: '2026-11-24',
     regUrl: 'https://events.event-systems.com/esys/oe26/register',
-    currentRateTier: 'Early',
+    rateSchedule: [
+      { tier: 'Early', until: '2027-01-04' },
+      { tier: 'Standard', until: '2027-01-25' },
+      { tier: 'Last Minute', until: null },
+    ],
   },
 ];
 
-// Dollar amount for each named rate tier, shared with the Pricing section
-// below and used to show a retreat's current specific rate once it's open.
-const RATE_TIERS = { Early: 275, Standard: 300, 'Last Minute': 325 };
+// Dollar amount for each named rate tier, by retreat type. Shared with the
+// Pricing section below and used to show a retreat's current specific rate
+// once it's open. The Hotel Convention tiers (set Dec 2026) also apply to
+// the Bay Area Fall Convention once it has its own rateSchedule — only the
+// cutoff dates differ per event, not the dollar amounts.
+const RATE_TIERS = {
+  'Hotel Convention': { Early: 300, Standard: 315, 'Last Minute': 330 },
+  'Camp Retreat': { Early: 275, Standard: 300, 'Last Minute': 325 },
+};
+
+// Given a retreat's rateSchedule (an ordered list of { tier, until } steps,
+// "until" being the last UTC day — inclusive — that tier applies, or null
+// for the final, open-ended step), returns which tier applies today.
+function currentTierFromSchedule(schedule) {
+  if (!Array.isArray(schedule) || schedule.length === 0) return null;
+  const now = new Date();
+  for (const step of schedule) {
+    if (!step.until) return step.tier;
+    const untilEnd = new Date(step.until);
+    untilEnd.setUTCHours(23, 59, 59, 999);
+    if (now <= untilEnd) return step.tier;
+  }
+  return schedule[schedule.length - 1].tier;
+}
 
 // Registration for each retreat opens 60 days before it begins, unless a
 // retreat sets its own regOpensOverride date. Returns the retreats array
@@ -150,11 +176,20 @@ function withRegistrationStatus(list) {
       // day in any timezone behind UTC.
       opensDate.setUTCDate(opensDate.getUTCDate() - REG_WINDOW_DAYS);
     }
+    const tierSet = RATE_TIERS[r.type] || RATE_TIERS['Hotel Convention'];
+    const currentRateTier = r.rateSchedule
+      ? currentTierFromSchedule(r.rateSchedule)
+      : r.currentRateTier || null;
     return {
       ...r,
       regOpensDate: opensDate,
       regIsOpen: Boolean(r.regUrl) && now >= opensDate,
-      currentRateAmount: r.currentRateTier ? RATE_TIERS[r.currentRateTier] : null,
+      currentRateTier,
+      currentRateAmount: currentRateTier ? tierSet[currentRateTier] : null,
+      // Generic "$X–$Y per person" range shown before registration opens or
+      // before a specific tier applies.
+      rateRangeLow: tierSet.Early,
+      rateRangeHigh: tierSet['Last Minute'],
     };
   });
 }
@@ -186,7 +221,7 @@ app.get('/accommodations', (req, res) => {
 });
 
 app.get('/registration', (req, res) => {
-  res.render('registration', { site, retreats: withRegistrationStatus(retreats), page: 'registration' });
+  res.render('registration', { site, retreats: withRegistrationStatus(retreats), rateTiers: RATE_TIERS, page: 'registration' });
 });
 
 app.get('/faq', (req, res) => {

@@ -123,7 +123,7 @@ const retreats = [
     // a live third-party link. rateSchedule below advances the rate tier
     // automatically on each cutoff date — no manual updates needed.
     regOpensOverride: '2026-11-24',
-    regUrl: 'https://events.event-systems.com/esys/oe26/register',
+    regUrl: 'https://event-systems.com/esys/oe26/register',
     rateSchedule: [
       { tier: 'Early', until: '2027-01-04' },
       { tier: 'Standard', until: '2027-01-25' },
